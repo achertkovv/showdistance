@@ -1,0 +1,14 @@
+2026-12-28 18:01:51.228 [main] INFO  com.showdistance.ui.Main - Запуск ShowDistance
+2026-12-28 18:01:55.241 [main] INFO  c.s.core.service.DistanceService - Начало расчёта: 1 × 1 центров
+2026-12-28 18:01:55.244 [main] INFO  c.s.core.service.DistanceService - Расчёт завершён. Получено результатов: 1
+2026-12-28 18:02:25.391 [main] ERROR com.showdistance.ui.Main - Ошибка выполнения действия: Файл не существует: 1
+com.showdistance.core.exception.DataAccessException: Файл не существует: 1
+	at com.showdistance.core.io.CsvFileUtils.readSourceData(CsvFileUtils.java:25)
+	at com.showdistance.ui.Main.runFromFiles(Main.java:129)
+	at com.showdistance.ui.Main.main(Main.java:39)
+2026-12-28 18:06:31.853 [main] INFO  com.showdistance.ui.Main - Запуск ShowDistance
+2026-12-28 18:06:35.923 [main] ERROR com.showdistance.ui.Main - Ошибка выполнения действия: Файл не существует: 1
+com.showdistance.core.exception.DataAccessException: Файл не существует: 1
+	at com.showdistance.core.io.CsvFileUtils.readSourceData(CsvFileUtils.java:25)
+	at com.showdistance.ui.Main.runFromFiles(Main.java:129)
+	at com.showdistance.ui.Main.main(Main.java:40)
