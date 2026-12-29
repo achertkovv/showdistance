@@ -12,3 +12,14 @@ com.showdistance.core.exception.DataAccessException: Файл не сущест�
 	at com.showdistance.core.io.CsvFileUtils.readSourceData(CsvFileUtils.java:25)
 	at com.showdistance.ui.Main.runFromFiles(Main.java:129)
 	at com.showdistance.ui.Main.main(Main.java:40)
+2026-12-29 11:30:44.371 [main] INFO  com.showdistance.ui.Main - Запуск ShowDistance
+2026-12-29 11:30:59.612 [main] ERROR com.showdistance.ui.Main - Непредвиденная ошибка
+java.lang.IllegalArgumentException: Неподдерживаемый формат для центров: 1
+	at com.showdistance.core.repository.RepositoryFactory.createCenterRepository(RepositoryFactory.java:20)
+	at com.showdistance.ui.Main.runFromFiles(Main.java:132)
+	at com.showdistance.ui.Main.main(Main.java:44)
+2026-12-29 11:31:09.080 [main] INFO  c.s.core.service.DistanceService - Начало расчёта: 1 × 1 центров
+2026-12-29 11:31:09.082 [main] INFO  c.s.core.service.DistanceService - Расчёт завершён. Получено результатов: 1
+2026-12-29 11:31:20.355 [main] INFO  c.s.core.service.DistanceService - Начало расчёта: 1 × 1 центров
+2026-12-29 11:31:20.356 [main] INFO  c.s.core.service.DistanceService - Расчёт завершён. Получено результатов: 1
+2026-12-29 11:31:27.426 [main] INFO  com.showdistance.ui.Main - Завершение работы

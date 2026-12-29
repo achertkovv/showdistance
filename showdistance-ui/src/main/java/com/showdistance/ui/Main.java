@@ -7,6 +7,9 @@ import com.showdistance.core.exception.ShowDistanceException;
 import com.showdistance.core.io.CsvFileUtils;
 import com.showdistance.core.model.CommunicationCenter;
 import com.showdistance.core.model.GeoPoint;
+import com.showdistance.core.repository.CommunicationCenterRepository;
+import com.showdistance.core.repository.DistanceResultRepository;
+import com.showdistance.core.repository.RepositoryFactory;
 import com.showdistance.core.service.DistanceResult;
 import com.showdistance.core.service.DistanceService;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +30,6 @@ public class Main {
         // Сервис создаётся из текущей стратегии; при смене стратегии —
         // пересоздаётся (DistanceService — record, менять поля нельзя).
         DistanceService service = new DistanceService(currentStrategy);
-        CsvFileUtils csv = new CsvFileUtils();
 
         try (Scanner scanner = new Scanner(System.in)) {
             while (true) {
@@ -37,9 +39,9 @@ public class Main {
                 try {
                     switch (choice) {
                         case "1" -> runDemo(service);
-                        case "2" -> runFromFiles(service, csv, scanner);
-                        case "3" -> appendDemo(csv, scanner);
-                        case "4" -> replaceDemo(csv, scanner);
+                        case "2" -> runFromFiles(service, scanner);
+                        case "3" -> appendDemo(scanner);
+                        case "4" -> replaceDemo(scanner);
                         case "5" -> {
                             DistanceStrategy newStrategy = chooseStrategy(scanner);
                             if (newStrategy != null) {
@@ -116,27 +118,36 @@ public class Main {
                 r.kilometers(), r.zoneCode(), r.zoneKm()));
     }
 
-    private static void runFromFiles(DistanceService service,
-                                     CsvFileUtils csv,
-                                     Scanner scanner) {
-        System.out.print("Путь к первому CSV: ");
+    private static void runFromFiles(DistanceService service, Scanner scanner) {
+        System.out.print("Путь к первому файлу (.csv, .json, .xml): ");
         Path file1 = Path.of(scanner.nextLine().trim());
-        System.out.print("Путь ко второму CSV: ");
+        System.out.print("Путь ко второму файлу (.csv, .json, .xml): ");
         Path file2 = Path.of(scanner.nextLine().trim());
-        System.out.print("Куда сохранить результат: ");
+        System.out.print("Куда сохранить результат (расширение определит формат): ");
         Path out = Path.of(scanner.nextLine().trim());
 
-        List<CommunicationCenter> first = csv.readSourceData(file1);
-        List<CommunicationCenter> second = csv.readSourceData(file2);
+        // Репозитории центров — по расширению
+        CommunicationCenterRepository repo1 = RepositoryFactory.createCenterRepository(file1);
+        CommunicationCenterRepository repo2 = RepositoryFactory.createCenterRepository(file2);
+        List<CommunicationCenter> first  = repo1.findAll();
+        List<CommunicationCenter> second = repo2.findAll();
 
+        // Расчёт
         List<DistanceResult> results = service.calculateBetween(first, second);
-        csv.saveData(out, results, false);
-        System.out.println("Готово. Результатов: " + results.size());
+
+        // Репозиторий результатов — тоже по расширению
+        DistanceResultRepository outRepo = RepositoryFactory.createResultRepository(out);
+        outRepo.replaceAll(results);
+
+        System.out.println("Готово. Результатов: " + results.size()
+                + " → " + out);
     }
 
-    private static void appendDemo(CsvFileUtils csv, Scanner scanner) {
-        System.out.print("Путь к CSV, в который добавить строку: ");
+    private static void appendDemo(Scanner scanner) {
+        System.out.print("Путь к файлу (.csv, .json, .xml), в который добавить строку: ");
         Path file = Path.of(scanner.nextLine().trim());
+
+        CommunicationCenterRepository repo = RepositoryFactory.createCenterRepository(file);
 
         System.out.print("Название центра: ");
         String name = scanner.nextLine().trim();
@@ -154,13 +165,15 @@ public class Main {
                 region, new GeoPoint(lat, lon),
                 null, null, code);
 
-        boolean added = csv.appendSourceData(file, cc);
+        boolean added = repo.append(cc);
         System.out.println(added ? "Строка добавлена." : "Такая строка уже есть в файле.");
     }
 
-    private static void replaceDemo(CsvFileUtils csv, Scanner scanner) {
-        System.out.print("Путь к CSV, который перезаписать: ");
+    private static void replaceDemo(Scanner scanner) {
+        System.out.print("Путь к файлу (.csv, .json, .xml), который перезаписать: ");
         Path file = Path.of(scanner.nextLine().trim());
+
+        CommunicationCenterRepository repo = RepositoryFactory.createCenterRepository(file);
 
         CommunicationCenter a = new CommunicationCenter(
                 "УС-Демо-А", new GeoPoint(55.7558, 37.6173),
@@ -171,7 +184,7 @@ public class Main {
                 "Ленинградская", new GeoPoint(59.9343, 30.3351),
                 null, null, "DEMO-B");
 
-        csv.replaceSourceData(file, List.of(a, b));
+        repo.replaceAll(List.of(a, b));
         System.out.println("Файл перезаписан двумя демо-центрами.");
     }
 }

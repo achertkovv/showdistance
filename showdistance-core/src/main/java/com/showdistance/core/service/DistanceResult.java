@@ -1,16 +1,23 @@
 package com.showdistance.core.service;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.showdistance.core.model.GeoPoint;
 import lombok.Builder;
 
 /**
  * Результат расчёта расстояния.
+ *
+ * @JsonInclude(NON_NULL) — null-поля не пишутся в JSON/XML.
+ * Это решает проблему XML: без аннотации null-GeoPoint
+ * сериализуется как <pointOne/> и при чтении падает с NPE.
+ * В JSON и CSV аннотация ничего не ломает (проверено тестами).
  * record — неизменяемый класс-носитель данных:
  * - все поля final;
  * - автоматически: конструктор, геттеры (labelOne(), nameOne(), ...),
  * equals/hashCode/toString;
  * - нельзя наследоваться.
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Builder
 public record DistanceResult(
         String labelOne,
